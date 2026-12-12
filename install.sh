@@ -1316,8 +1316,8 @@ update_mkinitcpio() {
 
   arch-chroot "$root_mount" sed -i \
     -e 's/MODULES=()/MODULES=(btrfs)/' /etc/mkinitcpio.conf \
-    -e 's/block filesystems fsck/block lvm2 filesystems fsck grub-btrfs-overlayfs/' \
-    /etc/mkinitcpio.conf || \
+    -e 's/block filesystems fsck/block lvm2 filesystems fsck grub-btrfs-overlayfs/' /etc/mkinitcpio.conf \
+    -e 's/keyboard/keyboard consolefont/' /etc/mkinitcpio.conf || \
     log_error "Failed to update mkinitcpio.conf in chroot"
 
   arch-chroot "$root_mount" mkinitcpio -p linux || \
