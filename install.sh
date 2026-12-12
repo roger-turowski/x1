@@ -1189,6 +1189,7 @@ configure_time_and_locale() {
       echo 'XKBLAYOUT=us';
       echo 'XKBMODEL=pc105+inet';
       echo 'XKBOPTIONS=terminate:ctrl_alt_bksp';
+      echo 'FONT=ter-p32n';
     } > /etc/vconsole.conf
 
     # Configure the Host Name
@@ -1320,7 +1321,10 @@ update_mkinitcpio() {
     log_error "Failed to update mkinitcpio.conf in chroot"
 
   arch-chroot "$root_mount" mkinitcpio -p linux || \
-    log_error "Failed to regenerate initramfs in chroot"
+    log_error "Failed to regenerate initramfs in chroot for linux"
+
+  arch-chroot "$root_mount" mkinitcpio -p linux-lts || \
+    log_error "Failed to regenerate initramfs in chroot for linux-lts"
 
   log_info "mkinitcpio configuration updated successfully"
 }
