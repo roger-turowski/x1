@@ -125,6 +125,7 @@ readonly pacstrap_pkgs=(
   htop
   inetutils
   ipset
+  jq
   linux
   linux-firmware
   linux-headers
@@ -168,6 +169,7 @@ readonly pacstrap_pkgs=(
   pipewire
   pipewire-pulse
   pipewire-alsa
+  wget
   wireplumber
 )
 
