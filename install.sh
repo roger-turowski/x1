@@ -1191,6 +1191,7 @@ configure_time_and_locale() {
       echo 'XKBLAYOUT=us';
       echo 'XKBMODEL=pc105+inet';
       echo 'XKBOPTIONS=terminate:ctrl_alt_bksp';
+      echo 'FONT=ter-p32n';
     } > /etc/vconsole.conf
 
     # Configure the Host Name
@@ -1317,12 +1318,15 @@ update_mkinitcpio() {
 
   arch-chroot "$root_mount" sed -i \
     -e 's/MODULES=()/MODULES=(btrfs)/' /etc/mkinitcpio.conf \
-    -e 's/block filesystems fsck/block lvm2 filesystems fsck grub-btrfs-overlayfs/' \
-    /etc/mkinitcpio.conf || \
+    -e 's/block filesystems fsck/block lvm2 filesystems fsck grub-btrfs-overlayfs/' /etc/mkinitcpio.conf \
+    -e 's/keyboard/keyboard consolefont/' /etc/mkinitcpio.conf || \
     log_error "Failed to update mkinitcpio.conf in chroot"
 
   arch-chroot "$root_mount" mkinitcpio -p linux || \
-    log_error "Failed to regenerate initramfs in chroot"
+    log_error "Failed to regenerate initramfs in chroot for linux"
+
+  arch-chroot "$root_mount" mkinitcpio -p linux-lts || \
+    log_error "Failed to regenerate initramfs in chroot for linux-lts"
 
   log_info "mkinitcpio configuration updated successfully"
 }
@@ -1711,6 +1715,9 @@ main() {
 
   genfstab -U $my_root_mount >> $my_root_mount/etc/fstab || \
     log_error "Failed to generate the File System TABle (fstab) using UUID numbers"
+
+  sed -i '\~[[:blank:]]/home[[:blank:]]~ s~relatime~noatime~; \~[[:blank:]]/data[[:blank:]]~ s~relatime~noatime~' $my_root_mount/etc/fstab || \
+    log_error "Failed to update fstab with xfs noatime parameters"
 
   install_gpu_drivers "$my_root_mount"
 
